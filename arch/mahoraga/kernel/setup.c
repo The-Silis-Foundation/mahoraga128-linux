@@ -39,7 +39,7 @@ static struct plat_serial8250_port mahoraga_uart_ports[] = {
 	{
 		.mapbase	= 0x10000000UL,
 		.membase	= (void __iomem *)CONFIG_MAHORAGA_EARLY_UART_BASE,
-		.irq		= 0,
+		.irq		= 1,
 		.uartclk	= 1843200,
 		.regshift	= 0,
 		.iotype		= UPIO_MEM,

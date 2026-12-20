@@ -59,9 +59,12 @@ static void c_stop(struct seq_file *m, void *v)
 static int c_show(struct seq_file *m, void *v)
 {
 	seq_printf(m, "processor\t: 0\n");
-	seq_printf(m, "isa\t\t: mahoraga64\n");
+	seq_printf(m, "isa\t\t: mahoraga64-tta-swar\n");
 	seq_printf(m, "mmu\t\t: %s\n", IS_ENABLED(CONFIG_MMU) ? "sv39" : "none");
 	seq_printf(m, "march_cfg0\t: %08lx\n", csr_read(CSR_MARCH_CFG0));
+	seq_printf(m, "march_cfg1\t: %08lx\n", csr_read(CSR_MARCH_CFG1));
+	seq_printf(m, "march_cfg2\t: %08lx\n", csr_read(CSR_MARCH_CFG2));
+	seq_printf(m, "march_cfg3\t: %08lx\n", csr_read(CSR_MARCH_CFG3));
 	return 0;
 }
 

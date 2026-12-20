@@ -8,6 +8,7 @@
 #include <asm/csr.h>
 
 extern void mahoraga_timer_irq(void);
+extern void mahoraga_ext_irq(void);
 extern void do_page_fault(struct pt_regs *regs);
 extern void * const sys_call_table[];
 
@@ -29,6 +30,12 @@ asmlinkage void mahoraga_dispatch_trap(struct pt_regs *regs)
 		return;
 	}
 
+	/* Supervisor external interrupt (PLIC UART RX IRQ 1): bit 63 set, cause 9 */
+	if (scause == ((1UL << 63) | 9UL)) {
+		mahoraga_ext_irq();
+		return;
+	}
+
 #ifdef CONFIG_MMU
 	/* Sv39 page faults: 12=insn, 13=load, 15=store/AMO */
 	if (scause == 12UL || scause == 13UL || scause == 15UL) {
@@ -43,6 +50,7 @@ asmlinkage void mahoraga_dispatch_trap(struct pt_regs *regs)
 		syscall_fn_t fn;
 
 		regs->epc += 8;
+		local_irq_enable();
 		if (nr < __NR_syscalls) {
 			fn = (syscall_fn_t)sys_call_table[nr];
 			regs->a0 = fn(regs->orig_a0, regs->a1, regs->a2,
@@ -50,6 +58,7 @@ asmlinkage void mahoraga_dispatch_trap(struct pt_regs *regs)
 		} else {
 			regs->a0 = -ENOSYS;
 		}
+		local_irq_disable();
 		return;
 	}
 

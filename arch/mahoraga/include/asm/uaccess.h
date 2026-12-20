@@ -36,6 +36,16 @@ raw_copy_to_user(void __user *to, const void *from, unsigned long n)
 	return 0;
 }
 
+static inline unsigned long
+__clear_user(void __user *to, unsigned long n)
+{
+	unsigned long flags = __enable_user_access();
+	memset((__force void *)to, 0, n);
+	__disable_user_access(flags);
+	return 0;
+}
+
+#define __clear_user __clear_user
 #define INLINE_COPY_FROM_USER
 #define INLINE_COPY_TO_USER
 

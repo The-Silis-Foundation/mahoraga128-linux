@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Mahoraga-64 Sv39 page fault handler (CONFIG_MMU=y).
- * Supports demand paging, COW (fork), stack growth, and __ex_table fixups.
+ * Supports demand paging, COW (fork), automatic VM_GROWSDOWN stack growth,
+ * and __ex_table fixups.
  */
 #include <linux/extable.h>
 #include <linux/mm.h>
@@ -35,20 +36,39 @@ void do_page_fault(struct pt_regs *regs)
 		}
 		pr_emerg("Mahoraga-64 kernel page fault: cause=%lu epc=0x%lx addr=0x%lx\n",
 			 cause, regs->epc, addr);
-		for (;;);
+		for (;;)
+			;
 	}
 
 	mmap_read_lock(mm);
 	vma = find_vma(mm, addr);
-	if (!vma || addr < vma->vm_start) {
-		mmap_read_unlock(mm);
-		{
-			const struct exception_table_entry *fixup =
-				search_exception_tables(regs->epc);
-			if (fixup) {
-				regs->epc = (unsigned long)&fixup->fixup + fixup->fixup;
+	if (vma && addr < vma->vm_start) {
+		if (vma->vm_flags & VM_GROWSDOWN) {
+			mmap_read_unlock(mm);
+			if (mmap_write_lock_killable(mm))
 				return;
+			vma = find_vma(mm, addr);
+			if (vma && (vma->vm_flags & VM_GROWSDOWN) &&
+			    expand_stack_locked(vma, addr) == 0) {
+				mmap_write_downgrade(mm);
+			} else {
+				mmap_write_unlock(mm);
+				vma = NULL;
 			}
+		} else {
+			vma = NULL;
+			mmap_read_unlock(mm);
+		}
+	} else if (!vma) {
+		mmap_read_unlock(mm);
+	}
+
+	if (unlikely(!vma)) {
+		const struct exception_table_entry *fixup =
+			search_exception_tables(regs->epc);
+		if (fixup) {
+			regs->epc = (unsigned long)&fixup->fixup + fixup->fixup;
+			return;
 		}
 		pr_emerg("Mahoraga-64 bad user access: pid=%d cause=%lu epc=0x%lx addr=0x%lx\n",
 			 tsk->pid, cause, regs->epc, addr);
