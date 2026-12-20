@@ -24,6 +24,11 @@
 #define SSTATUS_SIE	(1UL << 1)
 #define SSTATUS_SPIE	(1UL << 5)
 #define SSTATUS_SPP	(1UL << 8)
+#define SSTATUS_SUM	(1UL << 18)
+#define SSTATUS_MXR	(1UL << 19)
+
+#define SATP_MODE_SV39	(8UL << 60)
+#define SATP_PPN_MASK	((1UL << 44) - 1UL)
 
 #ifndef __ASSEMBLY__
 static inline unsigned long csr_read(unsigned int csr)

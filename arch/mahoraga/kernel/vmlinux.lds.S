@@ -8,17 +8,25 @@ ENTRY(_start)
 
 jiffies = jiffies_64;
 
+#ifdef CONFIG_MMU
+KERNEL_VA_BASE = CONFIG_PAGE_OFFSET + 0x00100000;
+KERNEL_PA_BASE = 0x00100000;
+#else
+KERNEL_VA_BASE = CONFIG_PHYS_OFFSET;
+KERNEL_PA_BASE = CONFIG_PHYS_OFFSET;
+#endif
+
 SECTIONS
 {
-	. = CONFIG_PHYS_OFFSET;
+	. = KERNEL_VA_BASE;
 	_text = .;
 
-	.head.text : ALIGN(8) {
+	.head.text : AT(KERNEL_PA_BASE) ALIGN(8) {
 		_stext = .;
 		*(.head.text)
 	}
 
-	.text : ALIGN(8) {
+	.text : AT(ADDR(.text) - KERNEL_VA_BASE + KERNEL_PA_BASE) ALIGN(8) {
 		TEXT_TEXT
 		SCHED_TEXT
 		LOCK_TEXT
@@ -49,6 +57,11 @@ SECTIONS
 	BSS_SECTION(8, 8, 8)
 
 	_end = .;
+
+#ifdef CONFIG_MMU
+	early_pgd_pa = early_pgd - CONFIG_PAGE_OFFSET;
+	_early_satp_const = (8 << 60) | (early_pgd_pa >> 12);
+#endif
 
 	STABS_DEBUG
 	DWARF_DEBUG

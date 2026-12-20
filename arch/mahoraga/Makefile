@@ -18,7 +18,7 @@ endif
 
 head-y := arch/mahoraga/kernel/head.o
 
-core-y += arch/mahoraga/kernel/
+core-y += arch/mahoraga/kernel/ arch/mahoraga/mm/
 libs-y += arch/mahoraga/lib/
 
 archclean:

@@ -4,7 +4,13 @@
 
 #include <asm/ptrace.h>
 
-#define TASK_SIZE	(~0UL)
+#ifdef CONFIG_MMU
+#define TASK_SIZE		(1UL << 38)	/* Sv39: 256 GiB user space */
+#define TASK_UNMAPPED_BASE	PAGE_ALIGN(TASK_SIZE / 3)
+#else
+#define TASK_SIZE		(~0UL)
+#define TASK_UNMAPPED_BASE	0UL
+#endif
 #define STACK_TOP	TASK_SIZE
 #define STACK_TOP_MAX	TASK_SIZE
 

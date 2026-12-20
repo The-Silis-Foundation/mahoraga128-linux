@@ -40,6 +40,11 @@ config PAGE_SHIFT
 	int
 	default 12
 
+config PGTABLE_LEVELS
+	int
+	default 3 if MMU
+	default 2
+
 config MMU
 	bool "Paged Memory Management Support"
 	default n
@@ -48,12 +53,12 @@ config MMU
 
 config PHYS_OFFSET
 	hex "Physical memory base address"
-	default 0x80000000
+	default 0x00000000
 
 config PAGE_OFFSET
-	hex
+	hex "Kernel virtual base address"
+	default 0xffffffff80000000 if MMU
 	default PHYS_OFFSET if !MMU
-	default 0xffffffc000000000 if MMU
 
 config GENERIC_BUG
 	def_bool y
