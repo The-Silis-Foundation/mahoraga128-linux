@@ -97,11 +97,25 @@ mahoraga_trap_entry:
 	li t0, %lo32(mahoraga_trap_regs + 0x120)
 	st_d t0, a0
 
-	/* Call C trap dispatcher on dedicated trap stack */
-	li sp, %lo32(_trap_stack_top)
+	/* Switch to per-task kernel stack for ANY U-mode trap (sstatus: SPP=0 -> 0x20 or 0x00) */
+	csrr t1, 0x50
+	li t0, 0x20
+	cmp_eq_b0 t1, t0
+	li t1, %lo32(2f)
+	b0_jmp_reg t1
+	csrr t1, 0x50
+	li t0, 0x00
+	cmp_eq_b0 t1, t0
+	li t1, %lo32(1f)
+	nb0_jmp_reg t1
+2:
+	li t0, %lo32(mahoraga_kernel_sp)
+	ld_d sp, t0
+1:
 	li a0, %lo32(mahoraga_trap_regs)
 	call mahoraga_dispatch_trap
 
+mahoraga_restore_and_sret:
 	/* Restore CSRs and all GPRs including t0/t1 */
 	li t0, %lo32(mahoraga_trap_regs + 0x000)
 	ld_d t1, t0
@@ -271,3 +285,13 @@ mahoraga_enter_user:
 	csrw_imm 0x50, 0x20	/* SPIE=1, SPP=0 (U-mode), SIE=0 */
 	mov sp, a1
 	sret
+
+	.globl ret_from_fork_user
+	.align 3
+ret_from_fork_user:
+	/* a0 holds prev task from __switch_to; child pt_regs is at sp */
+	call schedule_tail
+	csrw_imm 0x50, 0x100
+	mov a0, sp
+	call mahoraga_fork_copy_regs
+	jump mahoraga_restore_and_sret

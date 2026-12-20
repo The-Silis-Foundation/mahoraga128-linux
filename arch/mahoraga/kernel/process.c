@@ -8,6 +8,9 @@
 #include <asm/processor.h>
 
 extern void ret_from_fork_kthread(void);
+extern void ret_from_fork_user(void);
+extern void mahoraga_enter_user(unsigned long entry, unsigned long sp);
+unsigned long mahoraga_kernel_sp;
 
 unsigned long mahoraga_sw_save[14];
 struct task_struct *mahoraga_sw_prev;
@@ -29,12 +32,15 @@ void mahoraga_switch_copy(struct task_struct *prev, struct task_struct *next)
 
 	mahoraga_sw_prev = prev;
 	mahoraga_sw_next = next;
+	mahoraga_kernel_sp = (unsigned long)task_pt_regs(next) - 16;
 }
 
 void mahoraga_kthread_trampoline(unsigned long fn, unsigned long arg)
 {
 	int (*kfn)(void *) = (int (*)(void *))fn;
 	kfn((void *)arg);
+	if (current->mm)
+		mahoraga_enter_user(current_pt_regs()->epc, current_pt_regs()->sp);
 }
 
 void arch_cpu_idle(void)
@@ -61,7 +67,9 @@ int copy_thread(struct task_struct *p, const struct kernel_clone_args *args)
 		if (args->stack)
 			childregs->sp = args->stack;
 		childregs->a0 = 0;
-		p->thread.ra = (unsigned long)ret_from_fork_kthread;
+		childregs->tp = (unsigned long)p;
+		childregs->status = 0x20UL;
+		p->thread.ra = (unsigned long)ret_from_fork_user;
 	}
 	p->thread.sp = (unsigned long)childregs;
 	return 0;

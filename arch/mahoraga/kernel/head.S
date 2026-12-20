@@ -58,7 +58,7 @@ mahoraga_high_va_entry:
 	li tp, %lo32(init_task)
 
 	/* Initialize stack pointer to top of init_thread_union */
-	li sp, %lo32(_init_stack_top)
+	li sp, %lo32(init_stack + 0x4000)
 
 	/* Jump into C kernel init */
 	call start_kernel

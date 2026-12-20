@@ -25,8 +25,11 @@ pgprot_t vm_get_page_prot(vm_flags_t vm_flags)
 	return __pgprot(prot);
 }
 
+extern pgd_t early_pgd[PTRS_PER_PGD];
+
 void __init paging_init(void)
 {
+	memcpy(swapper_pg_dir, early_pgd, sizeof(swapper_pg_dir));
 	local_flush_tlb_all();
 }
 #else

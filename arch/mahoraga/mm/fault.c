@@ -35,8 +35,7 @@ void do_page_fault(struct pt_regs *regs)
 		}
 		pr_emerg("Mahoraga-64 kernel page fault: cause=%lu epc=0x%lx addr=0x%lx\n",
 			 cause, regs->epc, addr);
-		for (;;)
-			;
+		for (;;);
 	}
 
 	mmap_read_lock(mm);

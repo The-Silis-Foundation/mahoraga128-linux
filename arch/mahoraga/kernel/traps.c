@@ -23,11 +23,21 @@ void __init trap_init(void)
 
 asmlinkage void mahoraga_dispatch_trap(struct pt_regs *regs)
 {
+	struct pt_regs saved;
+	int from_user = ((regs->status & 0x100UL) == 0);
 	unsigned long scause = regs->cause;
+
+	if (from_user) {
+		saved = *regs;
+		regs = &saved;
+		*current_pt_regs() = saved;
+	}
 
 	/* Supervisor timer interrupt: bit 63 set, cause 5 */
 	if (scause == ((1UL << 63) | 5UL)) {
 		mahoraga_timer_irq();
+		if (from_user)
+			mahoraga_trap_regs = saved;
 		return;
 	}
 
@@ -35,6 +45,8 @@ asmlinkage void mahoraga_dispatch_trap(struct pt_regs *regs)
 	/* Sv39 page faults: 12=insn, 13=load, 15=store/AMO */
 	if (scause == 12UL || scause == 13UL || scause == 15UL) {
 		do_page_fault(regs);
+		if (from_user)
+			mahoraga_trap_regs = saved;
 		return;
 	}
 #endif
@@ -52,6 +64,8 @@ asmlinkage void mahoraga_dispatch_trap(struct pt_regs *regs)
 		} else {
 			regs->a0 = -ENOSYS;
 		}
+		if (from_user)
+			mahoraga_trap_regs = saved;
 		return;
 	}
 
@@ -65,4 +79,9 @@ void show_regs(struct pt_regs *regs)
 {
 	pr_info("epc=%016lx ra=%016lx sp=%016lx\n",
 		regs->epc, regs->ra, regs->sp);
+}
+
+asmlinkage void mahoraga_fork_copy_regs(struct pt_regs *regs)
+{
+	mahoraga_trap_regs = *regs;
 }
