@@ -42,7 +42,7 @@ static void mahoraga_con_write(struct console *con, const char *s,
 static struct console mahoraga_early_con = {
 	.name	= "mh_early",
 	.write	= mahoraga_con_write,
-	.flags	= CON_PRINTBUFFER | CON_BOOT,
+	.flags	= CON_BOOT,
 	.index	= -1,
 };
 
@@ -56,10 +56,11 @@ void __init setup_arch(char **cmdline_p)
 	*cmdline_p = boot_command_line;
 	strscpy(boot_command_line, CONFIG_MAHORAGA_CMDLINE, COMMAND_LINE_SIZE);
 
-	memblock_add(PHYS_OFFSET, 64 * 1024 * 1024UL);
+	memblock_add(PHYS_OFFSET, 63 * 1024 * 1024UL);
 	memblock_reserve(PHYS_OFFSET, (unsigned long)_end - PHYS_OFFSET);
+	min_low_pfn = PFN_UP(PHYS_OFFSET);
+	max_low_pfn = max_pfn = PFN_DOWN(PHYS_OFFSET + 63 * 1024 * 1024UL);
 
-	register_console(&mahoraga_early_con);
 	pr_info("Mahoraga-64 MARCH_CFG: %08lx %08lx %08lx %08lx\n",
 		cfg0, cfg1, cfg2, cfg3);
 }

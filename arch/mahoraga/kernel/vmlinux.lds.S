@@ -35,6 +35,9 @@ SECTIONS
 	_init_stack_bottom = .;
 	. += THREAD_SIZE;
 	_init_stack_top = .;
+	_trap_stack_bottom = .;
+	. += 0x4000;
+	_trap_stack_top = .;
 
 	. = ALIGN(PAGE_SIZE);
 	__init_begin = .;

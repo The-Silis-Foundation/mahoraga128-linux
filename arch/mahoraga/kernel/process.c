@@ -7,6 +7,36 @@
 #include <asm/ptrace.h>
 #include <asm/processor.h>
 
+extern void ret_from_fork_kthread(void);
+
+unsigned long mahoraga_sw_save[14];
+struct task_struct *mahoraga_sw_prev;
+struct task_struct *mahoraga_sw_next;
+
+void mahoraga_switch_copy(struct task_struct *prev, struct task_struct *next)
+{
+	int i;
+
+	prev->thread.ra = mahoraga_sw_save[0];
+	prev->thread.sp = mahoraga_sw_save[1];
+	for (i = 0; i < 12; i++)
+		prev->thread.s[i] = mahoraga_sw_save[2 + i];
+
+	mahoraga_sw_save[0] = next->thread.ra;
+	mahoraga_sw_save[1] = next->thread.sp;
+	for (i = 0; i < 12; i++)
+		mahoraga_sw_save[2 + i] = next->thread.s[i];
+
+	mahoraga_sw_prev = prev;
+	mahoraga_sw_next = next;
+}
+
+void mahoraga_kthread_trampoline(unsigned long fn, unsigned long arg)
+{
+	int (*kfn)(void *) = (int (*)(void *))fn;
+	kfn((void *)arg);
+}
+
 void arch_cpu_idle(void)
 {
 	cpu_relax();
@@ -21,14 +51,17 @@ int copy_thread(struct task_struct *p, const struct kernel_clone_args *args)
 	struct pt_regs *childregs = task_pt_regs(p);
 
 	memset(childregs, 0, sizeof(*childregs));
+	memset(&p->thread, 0, sizeof(p->thread));
 	if (args->fn) {
-		p->thread.ra = (unsigned long)args->fn;
-		p->thread.s[0] = (unsigned long)args->fn_arg;
+		p->thread.ra = (unsigned long)ret_from_fork_kthread;
+		p->thread.s[0] = (unsigned long)args->fn;
+		p->thread.s[1] = (unsigned long)args->fn_arg;
 	} else {
 		*childregs = *current_pt_regs();
 		if (args->stack)
 			childregs->sp = args->stack;
 		childregs->a0 = 0;
+		p->thread.ra = (unsigned long)ret_from_fork_kthread;
 	}
 	p->thread.sp = (unsigned long)childregs;
 	return 0;

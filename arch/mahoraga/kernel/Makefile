@@ -5,4 +5,4 @@
 
 extra-y := vmlinux.lds
 
-obj-y := head.o entry.o setup.o traps.o irq.o time.o process.o syscall_table.o stubs.o
+obj-y := head.o entry.o setup.o traps.o irq.o time.o process.o syscall_table.o stubs.o binfmt_mahoraga.o

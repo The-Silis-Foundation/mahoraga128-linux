@@ -69,12 +69,6 @@ long arch_ptrace(struct task_struct *child, long request,
 	return -EIO;
 }
 
-struct task_struct *__switch_to(struct task_struct *prev,
-				struct task_struct *next)
-{
-	return prev;
-}
-
 void arch_sync_dma_for_cpu(phys_addr_t paddr, size_t size,
 			   enum dma_data_direction dir)
 {
@@ -108,20 +102,38 @@ asmlinkage long sys_newfstatat(int dfd, const char __user *filename,
 	return -ENOSYS;
 }
 
-/* 128-bit multiply helper emitted by Clang on 64-bit targets */
+/* 128-bit multiply helper emitted by Clang on 64-bit targets.
+ * Uses pure 64-bit shift-and-add (zero __int128 ops) so Clang never
+ * turns the body into a recursive call to __multi3.
+ */
+struct u128_ret {
+	unsigned long lo;
+	unsigned long hi;
+};
+
+static struct u128_ret __mul64_to_128(unsigned long a, unsigned long b)
+{
+	unsigned long rlo = 0, rhi = 0;
+	int i;
+	for (i = 0; i < 64; i++) {
+		if ((b >> i) & 1UL) {
+			unsigned long slo = a << i;
+			unsigned long shi = i ? (a >> (64 - i)) : 0;
+			unsigned long nlo = rlo + slo;
+			rhi += shi + (nlo < rlo ? 1UL : 0UL);
+			rlo = nlo;
+		}
+	}
+	return (struct u128_ret){ rlo, rhi };
+}
+
 __int128 __multi3(__int128 a, __int128 b)
 {
 	unsigned long al = (unsigned long)(unsigned __int128)a;
 	unsigned long ah = (unsigned long)((unsigned __int128)a >> 64);
 	unsigned long bl = (unsigned long)(unsigned __int128)b;
 	unsigned long bh = (unsigned long)((unsigned __int128)b >> 64);
-	unsigned long lo = al * bl;
-	/* 32x32->64 partial products for high 64 bits */
-	unsigned long a0 = al & 0xFFFFFFFFUL, a1 = al >> 32;
-	unsigned long b0 = bl & 0xFFFFFFFFUL, b1 = bl >> 32;
-	unsigned long p00 = a0 * b0, p01 = a0 * b1, p10 = a1 * b0, p11 = a1 * b1;
-	unsigned long mid = (p00 >> 32) + (p01 & 0xFFFFFFFFUL) + (p10 & 0xFFFFFFFFUL);
-	unsigned long hi = p11 + (p01 >> 32) + (p10 >> 32) + (mid >> 32);
-	hi += al * bh + ah * bl;
-	return ((__int128)hi << 64) | lo;
+	struct u128_ret p = __mul64_to_128(al, bl);
+	unsigned long hi = p.hi + al * bh + ah * bl;
+	return ((__int128)hi << 64) | p.lo;
 }

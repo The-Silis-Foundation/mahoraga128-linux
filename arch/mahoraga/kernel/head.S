@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0 */
 /*
  * Mahoraga-64 kernel entry point (CONFIG_MMU=n).
- * Links at PHYS_OFFSET (0x80000000).
+ * Links at CONFIG_PHYS_OFFSET (0x00100000 for NOMMU).
  */
 
 	.section .head.text,"ax"
@@ -16,6 +16,9 @@ _start:
 	/* Set trap vector */
 	li t0, %lo32(mahoraga_trap_entry)
 	csrw 0x51, t0
+
+	/* Initialize current (tp / r4) to init_task */
+	li tp, %lo32(init_task)
 
 	/* Initialize stack pointer to top of init_thread_union */
 	li sp, %lo32(_init_stack_top)
