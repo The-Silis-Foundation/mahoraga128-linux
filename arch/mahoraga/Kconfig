@@ -49,7 +49,7 @@ config MMU
 	bool "Paged Memory Management Support"
 	default n
 	help
-	  Select if you want Sv39 MMU support. Phase 5.3A brings up NOMMU first.
+	  Select if you want Sv39 MMU support.
 
 config PHYS_OFFSET
 	hex "Physical memory base address"
