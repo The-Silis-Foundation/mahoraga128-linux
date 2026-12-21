@@ -2,6 +2,8 @@
 #include <linux/init.h>
 #include <linux/kernel.h>
 #include <linux/printk.h>
+#include <linux/sched/signal.h>
+#include <linux/signal.h>
 #include <linux/syscalls.h>
 #include <linux/unistd.h>
 #include <asm/ptrace.h>
@@ -58,6 +60,20 @@ asmlinkage void mahoraga_dispatch_trap(struct pt_regs *regs)
 		} else {
 			regs->a0 = -ENOSYS;
 		}
+#ifdef CONFIG_MMU
+		if (signal_pending(current)) {
+			struct ksignal ksig;
+			if (!get_signal(&ksig)) {
+				if (regs->a0 == (unsigned long)-ERESTARTSYS ||
+				    regs->a0 == (unsigned long)-ERESTARTNOINTR ||
+				    regs->a0 == (unsigned long)-ERESTARTNOHAND ||
+				    regs->a0 == (unsigned long)-ERESTART_RESTARTBLOCK) {
+					regs->a0 = regs->orig_a0;
+					regs->epc -= 8;
+				}
+			}
+		}
+#endif
 		local_irq_disable();
 		return;
 	}

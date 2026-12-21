@@ -20,8 +20,8 @@
 #define USER_PTRS_PER_PGD	(TASK_SIZE / PGDIR_SIZE)
 #define FIRST_USER_ADDRESS	0UL
 
-#define VMALLOC_START	(PAGE_OFFSET + (64UL << 20))
-#define VMALLOC_END	(PAGE_OFFSET + (512UL << 20))
+#define VMALLOC_START	(PAGE_OFFSET + PGDIR_SIZE)
+#define VMALLOC_END	(VMALLOC_START + (256UL << 20))
 
 /* Sv39 PTE flags (RISC-V Privileged Spec 4.4.1 / docs/mmu_sv39.md) */
 #define _PAGE_PRESENT	(1UL << 0)	/* V */

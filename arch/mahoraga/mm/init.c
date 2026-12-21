@@ -30,6 +30,7 @@ extern pgd_t early_pgd[PTRS_PER_PGD];
 void __init paging_init(void)
 {
 	memcpy(swapper_pg_dir, early_pgd, sizeof(swapper_pg_dir));
+	csr_write(CSR_SATP, (8UL << 60) | (__pa(swapper_pg_dir) >> PAGE_SHIFT));
 	local_flush_tlb_all();
 }
 #else

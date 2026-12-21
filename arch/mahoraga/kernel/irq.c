@@ -27,5 +27,8 @@ void mahoraga_ext_irq(void)
 
 void __init init_IRQ(void)
 {
+	if (irq_alloc_desc_at(1, NUMA_NO_NODE) < 0)
+		pr_warn("mahoraga: failed to allocate IRQ 1\n");
 	irq_set_chip_and_handler(1, &mahoraga_ext_irqchip, handle_level_irq);
+	irq_clear_status_flags(1, IRQ_NOREQUEST | IRQ_NOPROBE);
 }

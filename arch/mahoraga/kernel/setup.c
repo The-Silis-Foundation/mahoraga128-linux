@@ -32,6 +32,10 @@ void __init setup_arch(char **cmdline_p)
 
 	pr_info("Mahoraga-64 MARCH_CFG: %08lx %08lx %08lx %08lx\n",
 		cfg0, cfg1, cfg2, cfg3);
+	{
+		extern void __init paging_init(void);
+		paging_init();
+	}
 }
 
 #ifdef CONFIG_SERIAL_8250

@@ -30,8 +30,8 @@ static inline pgd_t *pgd_alloc(struct mm_struct *mm)
 	pgd_t *pgd = (pgd_t *)__get_free_page(GFP_KERNEL);
 	if (pgd) {
 		memset(pgd, 0, USER_PTRS_PER_PGD * sizeof(pgd_t));
-		extern pgd_t early_pgd[PTRS_PER_PGD];
-		memcpy(pgd + 256, early_pgd + 256, 256 * sizeof(pgd_t));
+		extern pgd_t swapper_pg_dir[PTRS_PER_PGD];
+		memcpy(pgd + 256, swapper_pg_dir + 256, 256 * sizeof(pgd_t));
 	}
 	return pgd;
 }

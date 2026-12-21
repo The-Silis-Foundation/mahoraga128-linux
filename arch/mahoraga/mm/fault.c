@@ -28,6 +28,15 @@ void do_page_fault(struct pt_regs *regs)
 		flags |= FAULT_FLAG_WRITE;
 
 	if (!mm || addr >= TASK_SIZE) {
+		if (addr >= VMALLOC_START && addr < VMALLOC_END && mm) {
+			unsigned int idx = pgd_index(addr);
+			pgd_t *pgd = mm->pgd + idx;
+			pgd_t *pgd_k = swapper_pg_dir + idx;
+			if (!pgd_present(*pgd) && pgd_present(*pgd_k)) {
+				set_pgd(pgd, *pgd_k);
+				return;
+			}
+		}
 		const struct exception_table_entry *fixup =
 			search_exception_tables(regs->epc);
 		if (fixup) {
