@@ -122,7 +122,7 @@ mahoraga_trap_entry:
 	save_reg t1, 0x108
 	csrr t1, 0x53
 	save_reg t1, 0x110
-	csrr t1, 0x04
+	csrr t1, 0x01		/* CSR_FLAGS incl. b0 (bit 5), b1 (bit 6) */
 	save_reg t1, 0x118
 	save_reg a0, 0x120
 
@@ -188,6 +188,10 @@ ret_from_exception:
 	load_reg t1, 0x030
 	li t0, %lo32(mahoraga_tmp_t1)
 	st_d t0, t1
+
+	/* Restore BOOL_RF predicate bits via CSR_FLAGS (0x01) */
+	load_reg t1, 0x118
+	csrw 0x01, t1
 
 	/* Restore target sstatus (SIE=0, target SPP/SPIE) */
 	load_reg t1, 0x100
