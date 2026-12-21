@@ -17,6 +17,7 @@ void machine_restart(char *cmd)
 {
 	volatile unsigned int *syscon =
 		(volatile unsigned int *)CONFIG_MAHORAGA_SYSCON_BASE;
+	pr_emerg("mahoraga: System restart\n");
 	*syscon = 0x7777;
 	for (;;)
 		;
@@ -26,6 +27,7 @@ void machine_halt(void)
 {
 	volatile unsigned int *syscon =
 		(volatile unsigned int *)CONFIG_MAHORAGA_SYSCON_BASE;
+	pr_emerg("mahoraga: System halt\n");
 	*syscon = 0x5555;
 	for (;;)
 		;
@@ -35,6 +37,7 @@ void machine_power_off(void)
 {
 	volatile unsigned int *syscon =
 		(volatile unsigned int *)CONFIG_MAHORAGA_SYSCON_BASE;
+	pr_emerg("mahoraga: System poweroff\n");
 	*syscon = 0x5555;
 	for (;;)
 		;
@@ -99,17 +102,6 @@ asmlinkage long sys_clone(unsigned long clone_flags, unsigned long newsp,
 		.tls		= tls,
 	};
 	return kernel_clone(&args);
-}
-
-asmlinkage long sys_newfstat(unsigned int fd, void __user *statbuf)
-{
-	return -ENOSYS;
-}
-
-asmlinkage long sys_newfstatat(int dfd, const char __user *filename,
-			       void __user *statbuf, int flag)
-{
-	return -ENOSYS;
 }
 
 /* 128-bit multiply helper emitted by Clang on 64-bit targets.
