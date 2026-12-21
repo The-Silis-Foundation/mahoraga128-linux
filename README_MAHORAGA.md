@@ -2,7 +2,7 @@
 
 [![Mahoraga128 RTL](https://img.shields.io/badge/RTL-mahoraga128-1f6feb?style=flat-square&logo=github)](https://github.com/The-Silis-Foundation/mahoraga128)
 [![LLVM / Clang-24](https://img.shields.io/badge/Compiler-llvm--mahoraga128-0969da?style=flat-square&logo=llvm)](https://github.com/The-Silis-Foundation/llvm-mahoraga128)
-[![OpenASIP Bare-Metal](https://img.shields.io/badge/Bare--Metal-openasip--mahoraga128-8957e5?style=flat-square&logo=github)](https://github.com/The-Silis-Foundation/openasip-mahoraga128)
+[![OpenASIP Bare-Metal](https://img.shields.io/badge/Bare--Metal-mahoraga128--openasip-8957e5?style=flat-square&logo=github)](https://github.com/The-Silis-Foundation/mahoraga128-openasip)
 [![MMU](https://img.shields.io/badge/MMU-Sv39-238636?style=flat-square)]()
 [![Userspace](https://img.shields.io/badge/Userspace-musl%201.2.5%20%2B%20BusyBox%201.36.1-d29922?style=flat-square)]()
 
